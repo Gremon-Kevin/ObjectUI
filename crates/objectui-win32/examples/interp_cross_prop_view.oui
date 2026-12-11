@@ -1,0 +1,74 @@
+// interp_cross_prop_view.oui — M6 收尾 跨 prop 只读 + 跨 prop 写 demo (DSL v0.3)
+//
+// 验证：
+//   - 跨 prop 只读：子组件 ItemRow 声明 `prop controller: TodoItem`，render
+//     内 `controller.done`/`controller.text` 读栈顶 Object（子组件 prop）。
+//   - 跨 prop 写（Part 1）：父 for-iter body 内 Button
+//     `on-click = => controller.toggle_done(todo.id)`——回调 args 引用 for-iter
+//     变量 `todo`（build_callback_closure 捕获 locals 快照），`todo.id` 经
+//     `emit_member` → `obj.get_member("id")` → I32，传给 root invoke。
+//     注意：回调在父 for-iter body（controller=root），非子组件内。
+//   - keyed for-iter（Part 3 §19.3）：`key = todo.id` → widget state 跟 id 走。
+
+import objectui_kit::{Column, Row, Text, Checkbox, Button}
+
+// 子组件：声明 prop controller: TodoItem，render 读 controller.done/text。
+component ItemRow {
+    prop controller: TodoItem
+
+    render {
+        Row {
+            gap = 8
+            padding = [4, 8]
+            items = "center"
+            Checkbox {
+                checked = controller.done
+            }
+            Text {
+                text = "[{controller.id}] {controller.text}"
+            }
+        }
+    }
+}
+
+// 根组件：controller.todos 返回 Vec<TodoItem>，逐项作为子组件 prop。
+component CrossPropView {
+    prop controller: ItemsController
+
+    render {
+        Column {
+            gap = 8
+            padding = [16, 20]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "M6 Batch 3 cross-prop read-only" }
+
+            // key = todo.id → keyed for-iter（Part 3 §19.3）：widget state
+            // 跟数据项走；toggle button 在父 for-iter body（controller=root），
+            // 跨 prop 写：回调 args 引用 for-iter 变量 todo（Part 1）。
+            for todo in controller.todos key = todo.id {
+                Row {
+                    gap = 8
+                    items = "center"
+                    ItemRow {
+                        prop = todo
+                    }
+                    Button {
+                        label = "toggle"
+                        on-click = => controller.toggle_done(todo.id)
+                    }
+                }
+            }
+
+            Button {
+                label = "add"
+                on-click = => controller.add()
+            }
+
+            Text { text = "count: {controller.total}" }
+
+            Text { text = "toggled: {controller.toggled_id}" }
+        }
+    }
+}

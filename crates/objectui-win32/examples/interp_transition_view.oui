@@ -1,0 +1,29 @@
+// interp_transition_view.oui — transition bg mount 渐变 interp demo
+
+import objectui_kit::{Column, Text}
+
+component TransitionView {
+    prop controller: TransitionController
+    render {
+        Column {
+            gap = 12
+            padding = [16]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "interp bg transition demo" }
+
+            Column {
+                transition {
+                    duration = 600
+                    easing = "ease_in_out"
+                    properties = ["bg"]
+                    from = "#3b82f6"
+                    to = "#ef4444"
+                }
+                padding = [8]
+                Text { text = "bg fades blue→red on mount" }
+            }
+        }
+    }
+}

@@ -1,0 +1,83 @@
+// interp_reorder_view.oui — FLIP 重排动画 demo（keyed for + animate 子句）
+//
+// 验证点：
+//   - `for it in controller.items key = it.id animate { ... }`：
+//     `animate` 子句开启 FLIP —— 点按钮重排时，条目从旧槽位平滑滑到新槽位
+//     （不写 animate 则瞬时跳变）。
+//   - `animate = 400` 自定义时长（毫秒）。
+//   - key 跟数据走（it.id）→ 重排后 Flip 的 element id 随元素搬家，
+//     上一帧位置确实是"这个元素"的旧位置。
+
+import objectui_kit::{Column, Row, Text, Button, Divider}
+
+component ReorderView {
+    prop controller: ReorderController
+
+    render {
+        Column {
+            gap = 10
+            padding = [16, 20]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "FLIP reorder — keyed for + animate" }
+
+            for it in controller.items key = it.id animate {
+                Row {
+                    gap = 10
+                    items = "center"
+                    padding = [6, 10]
+                    bg = "#222222"
+
+                    Text { text = "#{it.id} {it.text}  score={it.score}" }
+                }
+            }
+
+            Divider { }
+
+            Row {
+                gap = 8
+                Button {
+                    label = "reverse"
+                    on-click = => controller.reverse()
+                }
+                Button {
+                    label = "rotate"
+                    on-click = => controller.rotate()
+                }
+                Button {
+                    label = "sort by score"
+                    on-click = => controller.sort_by_score()
+                }
+            }
+
+            Text { text = "animate = 400ms：点上面任意按钮观察重排滑动" }
+        }
+    }
+}
+
+// 第二个列表：默认时长（裸 animate，180ms），对比手感
+component ReorderFastView {
+    prop controller: ReorderController
+
+    render {
+        Column {
+            gap = 8
+            padding = [16, 20]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "default duration (180ms)" }
+
+            for it in controller.items key = it.id animate = 180 {
+                Row {
+                    gap = 10
+                    padding = [4, 10]
+                    bg = "#1a1a2e"
+
+                    Text { text = "{it.score} · {it.text}" }
+                }
+            }
+        }
+    }
+}

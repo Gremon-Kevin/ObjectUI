@@ -1,0 +1,65 @@
+// interp_form_view.oui — M6.0 interp `<=>` 双向绑定 demo (DSL v0.3)
+
+import objectui_kit::{Column, Row, Text, Button, Checkbox, Slider, TextField}
+
+component InterpView {
+    prop controller: FormController
+
+    render {
+        Column {
+            gap = 12
+            padding = [16, 20]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "M6.0 interp form" }
+
+            // Checkbox <=> bool
+            //
+            // 用 `items = "center"`（只垂直居中）而不是 `Row: center`——后者展开为
+            // `items_center() + justify_center()`，会让整行内容**水平**居中，于是
+            // 右侧 Text 的宽度一变（"flag: false" ↔ "flag: true"），整行重算居中
+            // → Checkbox 跟着左右平移。水平方向保持默认的 justify-start，
+            // Checkbox 就固定在行首不动。
+            Row {
+                gap = 8
+                items = "center"
+                Checkbox {
+                    checked <=> controller.flag
+                }
+                Text { text = "flag: {controller.flag}" }
+            }
+
+            // Slider <=> f32（同上：volume 数值文本宽度变化不应推动 Slider）
+            Row {
+                gap = 8
+                items = "center"
+                Slider {
+                    value <=> controller.volume
+                }
+                Text { text = "volume: {controller.volume}" }
+            }
+
+            // TextField 单向只读（模板插值）
+            TextField {
+                value = "draft: {controller.draft}"
+                placeholder = "read-only"
+            }
+
+            // 第二个 Checkbox 验证 id 不冲突（多实例各自翻转独立工作）
+            Row {
+                gap = 8
+                items = "center"
+                Checkbox {
+                    checked <=> controller.flag
+                }
+                Text { text = "mirror: {controller.flag}" }
+            }
+
+            Button {
+                label = "reset"
+                on-click = => controller.reset()
+            }
+        }
+    }
+}

@@ -1,0 +1,35 @@
+// interp_text_input_view.oui — TextField <=> demo (DSL v0.3)
+//
+// 验证 interp 路径 TextField 双向绑定：
+//   - `value <=> controller.name` — 可编辑文本输入
+//   - 模板插值显示实时值
+//   - 热重载：改本文件保存即看到 UI 变化
+
+import objectui_kit::{Column, Row, Text, Button, TextField}
+
+component TextView {
+    prop controller: TextController
+
+    render {
+        Column {
+            gap = 8
+            padding = [16, 20]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "TextField <=> demo" }
+
+            TextField {
+                value <=> controller.name
+                placeholder = "type here..."
+            }
+
+            Text { text = "you typed: {controller.name}" }
+
+            Button {
+                label = "clear"
+                on-click = => controller.clear()
+            }
+        }
+    }
+}

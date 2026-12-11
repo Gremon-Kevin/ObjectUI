@@ -1,0 +1,32 @@
+// dialog_view.oui — M6.7 Dialog overlay demo (DSL v0.3)
+
+import objectui_kit::{Column, Row, Text, Button, Dialog}
+
+component DialogView {
+    prop controller: DialogController
+    render {
+        Column {
+            gap = 8
+            padding = [16, 20]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "M6.7 Dialog demo" }
+
+            Button {
+                label = "open dialog"
+                on-click = => controller.open()
+            }
+
+            Dialog {
+                open = controller.show
+                on-close = => controller.close()
+                Text { text = "I am a dialog" }
+                Button {
+                    label = "close"
+                    on-click = => controller.close()
+                }
+            }
+        }
+    }
+}

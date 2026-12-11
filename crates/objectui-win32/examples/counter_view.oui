@@ -1,0 +1,32 @@
+// counter_view.oui — M3.0 counter demo view (DSL v0.3)
+//
+// 语法子集（M3.0 codegen 支持范围）：
+//   - import 块（Rust 风格）
+//   - component + prop 注入
+//   - render { } 关键字块 + 块嵌套
+//   - 单向绑定 key = expr
+//   - 插值 "{expr}"
+//   - 回调 on-click = => controller.method()
+
+import objectui_kit::{Column, Text, Button}
+
+component CounterView {
+    prop controller: CounterController
+
+    render {
+        Column {
+            gap = 8
+            Text {
+                text = "{controller.count}"
+            }
+            Button {
+                label    = "+"
+                on-click = => controller.increment()
+            }
+            Button {
+                label    = "-"
+                on-click = => controller.decrement()
+            }
+        }
+    }
+}

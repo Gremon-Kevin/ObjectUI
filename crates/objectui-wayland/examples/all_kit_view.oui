@@ -1,0 +1,269 @@
+// all_kit_view.oui — M7.3 全控件画廊（主题 + 动画 + 标准交互全方位展示）
+// 覆盖：布局/导航/输入/展示/反馈/动作/数据 + class/theme/switch/transition/
+// keyframes/kit_interactive（hover/pressed）。bg/fg 全走 theme.color.*，
+// Light/Dark 切换 → 同帧重渲染。
+
+import objectui_kit::{
+    Column, Row, Text, Button, Checkbox, Slider, TextField, ProgressBar, ScrollView,
+    Tooltip, Menu, MenuItem, Switch, RadioGroup, Chip, Card, Divider, Avatar, Breadcrumb,
+    AppBar, Alert, EmptyState, Pagination, SegmentedControl, Image, Accordion,
+    Wrap, Grid, Collapsible, Spacer,
+    Badge, Icon, Skeleton, Timeline, Statistic,
+    Toast, Popconfirm, Result,
+    ButtonGroup, DropdownButton, SpeedDial,
+    NumberField, Stepper, SearchField, TextArea, Upload,
+    AutoComplete, ColorPicker, DatePicker, TimePicker, OtpInput,
+    Table,
+    Sidebar, BottomNav, Menubar, StatusBar,
+}
+
+import "themes/default.theme"
+
+@keyframes pulse {
+    0.0 { opacity = 0.3 }
+    0.5 { opacity = 1.0 }
+    1.0 { opacity = 0.3 }
+}
+
+class hoverbtn {
+    bg = theme.color.primary
+    text-color = theme.color.bg
+    hover { bg = theme.color.accent }
+    pressed { bg = theme.color.error }
+}
+
+class outline {
+    border = theme.color.border
+    text-color = theme.color.fg
+}
+
+component AllKitView {
+    prop controller: GalleryController
+    render {
+        ScrollView {
+            Column {
+                gap = 8
+                padding = [12]
+                bg = theme.color.bg
+                text-color = theme.color.fg
+
+                AppBar { title = "ObjectUI 全控件画廊" }
+
+                // ── 主题切换（无 if/else 结构切换，避免 LiveTree replay OOB）──
+                Row {
+                    gap = 8
+                    Button {
+                        label = "Toggle Light / Dark"
+                        on-click = => controller.toggle()
+                    }
+                    Switch { checked <=> controller.dark_mode }
+                    Text { text = controller.mode_label }
+                }
+
+            // ── 动画（M7.2 keyframes pulse + transition fade-in）──
+            Text { text = "动画" }
+            Row {
+                gap = 8
+                Column {
+                    Text { text = "pulse via @keyframes" }
+                    Column {
+                        bg = theme.color.primary
+                        Text { text = "★" }
+                        animate = "pulse"
+                    }
+                }
+                Column {
+                    Text { text = "fade-in on mount" }
+                    transition {
+                        duration = 300
+                        easing = "ease_in_out"
+                        properties = ["opacity"]
+                        repeat = false
+                    }
+                }
+            }
+
+            // ── 标准交互系统（kit_interactive + class hover/pressed）──
+            Text { text = "标准交互（hover 变暗 / pressed 更暗；class 覆盖优先）" }
+            Row {
+                gap = 8
+                Button { label = "themed default" }
+                Button { label = "hover me"; class = "hoverbtn" }
+                Button { label = "outline"; class = "outline" }
+                Chip { label = "chip"; variant = "primary" }
+                MenuItem { label = "menu row" }
+            }
+            Row {
+                gap = 8
+                Switch { checked <=> controller.on }
+                Checkbox { checked <=> controller.done }
+                Slider { value <=> controller.volume }
+                Text { text = "{controller.volume}" }
+            }
+
+            // ── 选择控件 ──
+            Text { text = "选择" }
+            RadioGroup {
+                selected = 0
+                option { label = "Apple" }
+                option { label = "Banana" }
+            }
+            SegmentedControl {
+                value = 0
+                option { label = "A" }
+                option { label = "B" }
+                on-change = => controller.set_seg(i)
+            }
+            Pagination { total = 5; current = 0 }
+
+            // ── 布局 ──
+            Text { text = "布局" }
+            Wrap {
+                gap = 8
+                Badge { content = "1" }
+                Badge { content = "2"; variant = "primary" }
+                Badge { content = "3"; variant = "accent" }
+            }
+            Grid {
+                cols = 3
+                gap = 4
+                Card { padding = 4; Text { text = "G1" } }
+                Card { padding = 4; Text { text = "G2" } }
+                Card { padding = 4; Text { text = "G3" } }
+                Card { padding = 4; Text { text = "G4" } }
+            }
+            Collapsible {
+                label = "collapsible"
+                expanded = true
+                Text { text = "body" }
+            }
+
+            // ── 展示 ──
+            Text { text = "展示" }
+            Row {
+                gap = 8
+                Avatar { initials = "OK" }
+                Icon { glyph = "★"; size = 24 }
+                Skeleton { size = [120, 16] }
+            }
+            Timeline {
+                item { time = "10:00"; text = "started" }
+                item { time = "11:00"; text = "review" }
+            }
+            Statistic { title = "users"; value = "1,234"; suffix = "+" }
+
+            // ── 反馈 ──
+            Text { text = "反馈" }
+            Alert { message = "info alert"; variant = "info" }
+            Toast { message = "toast msg"; variant = "success" }
+            Popconfirm { message = "sure?" }
+            Result {
+                title = "done"
+                description = "all good"
+                variant = "success"
+                Button { label = "ok" }
+            }
+            EmptyState {
+                title = "empty"
+                description = "no items"
+                Button { label = "add" }
+            }
+
+            // ── 动作 ──
+            Text { text = "动作" }
+            ButtonGroup {
+                Button { label = "left" }
+                Button { label = "mid" }
+                Button { label = "right" }
+            }
+            DropdownButton {
+                label = "menu"
+                Menu {
+                    MenuItem { label = "a" }
+                    MenuItem { label = "b" }
+                }
+            }
+            SpeedDial {
+                icon = "+"
+                Button { label = "new" }
+                Button { label = "open" }
+            }
+            Chip { label = "tag"; variant = "primary" }
+            Divider {}
+            Accordion {
+                panel { label = "P1"; expanded = true; Text { text = "body 1" } }
+                panel { label = "P2"; expanded = false; Text { text = "body 2" } }
+            }
+
+            // ── 其他 ──
+            Tooltip { content = "a tooltip" }
+            Image { path = "logo.png" }
+            ProgressBar { value = controller.progress }
+            TextField { value = "{controller.volume}"; placeholder = "read-only" }
+
+            // ── 输入 ──
+            Text { text = "输入" }
+            Row {
+                gap = 8
+                NumberField { value = controller.volume; step = 0.1 }
+                SearchField { value = "query"; placeholder = "search..." }
+                DatePicker { value = "2026-01-01" }
+                TimePicker { value = "12:00" }
+            }
+            TextArea { value = "multi\nline\ntext"; min-h = 60 }
+            Upload { label = "upload"; filename = "doc.txt" }
+            ColorPicker {}
+            OtpInput { value = "123456"; length = 6 }
+
+            // ── 数据 ──
+            Text { text = "数据" }
+            Table {
+                header { label = "name" }
+                header { label = "qty" }
+                row {
+                    cell { label = "apple" }
+                    cell { label = "3" }
+                }
+                row {
+                    cell { label = "banana" }
+                    cell { label = "5" }
+                }
+            }
+
+            // ── 导航 ──
+            Text { text = "导航" }
+            Menubar {
+                item { label = "File" }
+                item { label = "Edit" }
+                item { label = "View" }
+            }
+            Row {
+                gap = 8
+                Sidebar {
+                    item { label = "home" }
+                    item { label = "settings" }
+                }
+                BottomNav {
+                    item { label = "home" }
+                    item { label = "search" }
+                    item { label = "me" }
+                }
+            }
+            StatusBar { content = "ready" }
+
+            // ── 滚动 + 响应式滚动条（M7.1 ScrollView v1）──
+            Text { text = "滚动（hover 显形 thumb；无内容时无 track）" }
+            ScrollView {
+                Text { text = "line 1" }
+                Text { text = "line 2" }
+                Text { text = "line 3" }
+                Text { text = "line 4" }
+                Text { text = "line 5" }
+                Text { text = "line 6" }
+                Text { text = "line 7" }
+                Text { text = "line 8" }
+            }
+            }
+        }
+    }
+}

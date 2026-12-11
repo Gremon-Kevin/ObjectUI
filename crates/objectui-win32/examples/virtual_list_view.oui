@@ -1,0 +1,28 @@
+// virtual_list_view.oui — VirtualList demo (codegen 真虚拟化 + interp eager)
+//
+// 10k 行 uniform-height 列表。codegen 路径：uniform_list 只 layout/paint
+// 可见 ~20 项。interp 路径：eager 编译（O(N)，正确但不虚拟化）。
+
+import objectui_kit::{Column, Row, Text, VirtualList}
+
+component VirtualListView {
+    prop controller: ListController
+
+    render {
+        Column {
+            gap = 8
+            Text {
+                text = "10k rows — scroll me"
+            }
+            VirtualList {
+                items = controller.rows
+                item-height = 28
+                Row {
+                    Text {
+                        text = "{item.label}"
+                    }
+                }
+            }
+        }
+    }
+}

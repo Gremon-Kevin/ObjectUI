@@ -1,0 +1,20 @@
+# Project-local cargo config (ObjectUI only).
+#
+# 不再强制本地代理：删掉了原 `[source.crates-io] replace-with = "ustc-proxy"`
+# 及 `[source.ustc-proxy]` / `[http]` / `[env] NO_PROXY`——这些是为绕过 Windows
+# schannel 跟 USTC 镜像 TLS 握手失败而设的本地 Python 代理
+# (scripts/ustc_proxy.py on 127.0.0.1:4242)。Linux 上 cargo+openssl 直连
+# crates.io / USTC 镜像无碍，不需要代理。回 Windows 若仍要 USTC 镜像且遇
+# schannel 握手失败，自行跑 `python3 scripts/ustc_proxy.py` 并在全局
+# ~/.cargo/config.toml 配代理（项目-local 不再覆盖全局）。
+
+[net]
+git-fetch-with-cli = true
+
+# 关闭 rustc 的 per-crate 增量缓存（target/debug/incremental 曾占 14GB）。
+# cargo 自己的依赖图增量（只重编改动的 crate）仍工作；改动一个 crate
+# → 整 crate 重编（几秒），而非只重编改动函数。对开发体验几乎无感，
+# 省下 incremental 目录的全部磁盘。配合 profile.dev 的 split-debuginfo
+# = "packed"，target 从 22GB → ~6-7GB。
+[build]
+incremental = false

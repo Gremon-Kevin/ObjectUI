@@ -1,0 +1,203 @@
+// todo_view.oui — ObjectUI DSL v0.3 范本
+//
+// 覆盖的语法契约（spec: docs/dsl_spec.md v0.3）：
+//   - import（Rust 风格：a::b / a::{b, c as d} / a as kit）
+//   - component 声明 + prop 注入
+//   - render { } 关键字块；单 component 单 render
+//   - PascalCase = 组件；lowercase = 关键字块
+//   - 单向绑定 `key = expr`
+//   - 双向绑定 `key <=> expr`（仅简单桥属性路径；§5.2；与 on-change 互斥 §5.3）
+//   - 表达式插值 `"{expr}"`，`{{` / `}}` 字面转义
+//   - for / if / elif / else 控制流块
+//   - slot 定义 `<< children` / `<< name`；slot 注入 `>> name { body }`
+//   - let 局部不可变绑定
+//   - 数组字面量（CSS short 1/2/3/4 元）+ 命名表 `{ key: val }`
+//   - dotted key 嵌套属性路径 `font.size`
+//   - kit 修饰符块 `Column: center { }`（冒号分隔）
+//   - 数字单位：裸 `8` = 8px；`8pt`/`50%` 显式
+//
+// 不使用 `<div></div>` JSX 标签语法。裸 `<>` 作比较运算符/泛型分隔。
+
+// ───────────────────────────────────────────────
+// imports — Rust 风格
+// ───────────────────────────────────────────────
+import objectui_kit::{Window, Column, Row, Text, Button, TextInput, Checkbox, ScrollView}
+import objectui_theme as theme
+
+// ───────────────────────────────────────────────
+// 主视图组件
+// ───────────────────────────────────────────────
+component TodoListView {
+    prop controller: TodoController
+
+    render {
+        Window {
+            title  = "Todos"
+            width  = 480
+            height = 600
+
+            Column {
+                padding = theme.spacing.md
+                gap     = [4, 8]                   // CSS short 2 = [垂直, 水平]
+
+                Row {
+                    gap = 8
+                    Text {
+                        text        = "Todo List"
+                        font.size   = theme.size.xl
+                        font.weight = theme.weight.bold
+                    }
+                    Text {
+                        text  = "{{controller.remaining}} / {controller.total} remaining"
+                        color = theme.color.muted
+                    }
+                }
+
+                Row {
+                    gap = 8
+                    TextInput {
+                        placeholder = "What needs to be done?"
+                        text        <=> controller.draft
+                        on-enter    = => controller.add()
+                    }
+                    Button {
+                        label    = "Add"
+                        on-click = => controller.add()
+                    }
+                }
+
+                ScrollView {
+                    for todo in controller.todos {
+                        TodoRow {
+                            todo       = todo
+                            controller = controller
+                            on-toggle = => controller.toggle(todo.id)
+                            on-remove = => controller.remove(todo.id)
+                        }
+                    }
+                }
+
+                if controller.has_completed {
+                    Row {
+                        justify = "end"
+                        Button {
+                            variant  = "ghost"
+                            label    = "Clear completed"
+                            on-click = => controller.clear_done()
+                        }
+                    }
+                } elif controller.todos.is_empty() {
+                    Row {
+                        justify = "center"
+                        Text {
+                            text  = "Nothing to do yet"
+                            color = theme.color.muted
+                        }
+                    }
+                } else {
+                }
+
+                let status = controller.has_completed
+                    ? "{controller.completed_count} done"
+                    : "all pending"
+                Text {
+                    text  = status
+                    color = theme.color.subtle
+                }
+            }
+        }
+    }
+}
+
+// ───────────────────────────────────────────────
+// 子组件：单个 Todo 行
+// ───────────────────────────────────────────────
+component TodoRow {
+    prop todo:       Todo
+    prop controller: TodoController
+    prop on-toggle:  Invokable(id: Uuid)
+    prop on-remove:  Invokable(id: Uuid)
+
+    render {
+        Row {
+            gap     = 8
+            padding = { top: 4, right: 8, bottom: 4, left: 8 }
+            align   = "center"
+
+            Checkbox {
+                checked   = todo.done
+                on-change = => on-toggle(todo.id)
+            }
+
+            Text {
+                text   = todo.text
+                strike = todo.done
+                color  = todo.done
+                    ? theme.color.muted
+                    : theme.color.text
+            }
+
+            Button {
+                variant  = "ghost"
+                label    = "×"
+                on-click = => {
+                    controller.log_remove(todo.id)
+                    on-remove(todo.id)
+                }
+            }
+        }
+    }
+}
+
+// ───────────────────────────────────────────────
+// 子组件：Card —— 演示 slot（默认 + 命名）
+// ───────────────────────────────────────────────
+component Card {
+    prop title: String
+
+    render {
+        Column {
+            padding = theme.spacing.md
+
+            Text {
+                text   = title
+                weight = theme.weight.bold
+            }
+
+            // 默认 slot：使用者直接放在 Card 块体里的子节点
+            << children
+        }
+    }
+}
+
+// 使用方示例：
+//
+// Card {
+//     title = "My Card"
+//     Text { text = "body line 1" }
+//     Text { text = "body line 2" }
+// }
+
+// ───────────────────────────────────────────────
+// 子组件：Modal —— 演示命名 slot
+// ───────────────────────────────────────────────
+component Modal {
+    render {
+        Column {
+            padding = theme.spacing.lg
+            gap     = theme.spacing.sm
+
+            << header
+            << body
+            << footer
+        }
+    }
+}
+
+// 使用方：
+//
+// Modal {
+//     >> header { Text { text = "Title" } }
+//     >> body   { Text { text = "Content" } }
+//     >> footer { Button { label = "Close" } }
+// }

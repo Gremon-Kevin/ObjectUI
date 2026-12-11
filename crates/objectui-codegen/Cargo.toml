@@ -1,0 +1,23 @@
+[package]
+name = "objectui-codegen"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "ObjectUI proc-macro crate: #[bridge] attribute + dsl! codegen (DESIGN §3.17.7, §3.5)."
+
+[lib]
+name = "objectui_codegen"
+path = "src/lib.rs"
+proc-macro = true
+
+[dependencies]
+syn = { workspace = true }
+quote = { workspace = true }
+proc-macro2 = { workspace = true }
+# 注意：生成代码里的 `::objectui_bridge::…` 路径由**使用方 crate** 解析，
+# 本宏 crate 自己不需要链接 objectui-bridge。以前这里挂了 bridge，导致
+# 宿主编译 proc-macro 时把 objectui-core/libc 整条链拖进 host 构建
+# （FormaOS 的 libc fork 没有 windows 模块 → 主机上 E0583）。
+objectui-dsl = { workspace = true }

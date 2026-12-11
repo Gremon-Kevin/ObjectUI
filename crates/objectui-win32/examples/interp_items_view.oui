@@ -1,0 +1,46 @@
+// interp_items_view.oui — M6.8 non-scalar for-iter demo (DSL v0.3)
+//
+// 验证 interp 路径非标量 for-iter：
+//   - `for todo in controller.todos { Text { text = "{todo.text}" } }`
+//   - controller.todos getter 返回 Vec<BridgeValue::Map>，interp emit_member
+//     按 Map 字段名查值（todo.text / todo.done / todo.id）
+//   - `if todo.done` 条件渲染
+//   - `todo.id` 作为方法调用参数
+
+import objectui_kit::{Column, Row, Text, Button, Checkbox}
+
+component ItemsView {
+    prop controller: ItemsController
+
+    render {
+        Column {
+            gap = 8
+            padding = [16, 20]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "M6.8 non-scalar for-iter" }
+
+            for todo in controller.todos key = todo.id {
+                Row {
+                    gap = 8
+                    items = "center"
+                    Checkbox {
+                        checked = todo.done
+                        on-change = => controller.toggle_done(todo.id)
+                    }
+                    Text {
+                        text = "[{todo.id}] {todo.text}"
+                    }
+                }
+            }
+
+            Button {
+                label = "add"
+                on-click = => controller.add()
+            }
+
+            Text { text = "count: {controller.total}" }
+        }
+    }
+}

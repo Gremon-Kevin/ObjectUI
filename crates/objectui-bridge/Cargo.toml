@@ -1,0 +1,18 @@
+[package]
+name = "objectui-bridge"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "ObjectUI bridge runtime: BridgeObject trait, BridgeMeta, BridgeRef, registry (DESIGN §3.17)."
+
+[lib]
+name = "objectui_bridge"
+path = "src/lib.rs"
+
+[dependencies]
+objectui-core = { workspace = true }
+inventory = { workspace = true }
+parking_lot = { workspace = true }
+log = { workspace = true }

@@ -1,0 +1,49 @@
+// overlay_view.oui — M6.7 Drawer/TabBar/Form demo (DSL v0.3)
+
+import objectui_kit::{Column, Row, Text, Button, Drawer, TabBar, Form, TextField, Checkbox}
+
+component OverlayView {
+    prop controller: OverlayController
+    render {
+        Column {
+            gap = 8
+            padding = [16, 20]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "M6.7 overlay controls" }
+
+            Button {
+                label = "open drawer"
+                on-click = => controller.open_drawer()
+            }
+
+            TabBar {
+                active = controller.active
+                on-change = => controller.set_active(i)
+                Tab { label = "A" }
+                Tab { label = "B" }
+                Tab { label = "C" }
+            }
+
+            Text { text = "active tab: {controller.active}" }
+
+            Form {
+                on-submit = => controller.submit()
+                Checkbox { checked = controller.flag }
+                Text { text = "form field" }
+            }
+
+            Drawer {
+                open = controller.drawer_open
+                side = "left"
+                on-close = => controller.close_drawer()
+                Text { text = "drawer content" }
+                Button {
+                    label = "close"
+                    on-click = => controller.close_drawer()
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,17 @@
+// dylib 热重载 demo view（plan §动态编译 = Rust dylib 热重载）。
+// `controller` 是 cdylib `CounterController`（DylibController 句柄）。
+// `{controller.count}` 经 get_member → C ABI → cdylib；
+// `=> controller.increment()` 经 invoke → C ABI → cdylib。
+
+import objectui_kit::{Button, Column}
+
+component DylibView {
+    prop controller: CounterController
+    render {
+        Column {
+            Text { text = "count: {controller.count}" }
+            Button { label = "+"; on-click = => controller.increment() }
+            Button { label = "-"; on-click = => controller.decrement() }
+        }
+    }
+}

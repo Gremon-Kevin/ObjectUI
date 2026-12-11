@@ -1,0 +1,30 @@
+// interp_view.oui — M5 interp + hot-reload demo (DSL v0.3)
+
+import objectui_kit::{Column, Text, Button}
+
+component InterpView {
+    prop controller: CounterController
+
+    render {
+        Column {
+            gap = 16
+            padding = [12, 20]
+            bg = "black"
+            text-color = "white"
+            Text {
+                text = "Count: {controller.count}"
+            }
+            Text {
+                text = "hot reload: ok"
+            }
+            Button {
+                label = tr"Increment"
+                on-click = => controller.increment()
+            }
+            Button {
+                label = tr"Decrement"
+                on-click = => controller.decrement()
+            }
+        }
+    }
+}

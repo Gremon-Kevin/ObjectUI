@@ -1,0 +1,50 @@
+// interp_slot_view.oui — M6.2 interp slot + => {block} callback demo (DSL v0.3)
+
+import objectui_kit::{Column, Row, Text, Button}
+
+// 子组件：声明默认 slot children，调用方注入内容。
+component Card {
+    prop controller: SlotController
+    render {
+        Row: center {
+            padding = [4, 8]
+            gap = 8
+            bg = "#222"
+            << children
+        }
+    }
+}
+
+component InterpView {
+    prop controller: SlotController
+    render {
+        Column {
+            gap = 8
+            padding = [16, 20]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "M6.2 interp slot + => block callback" }
+
+            // slot 注入：Card { Text; Button } 两子节点注入 Card 的 `<< children`
+            Card {
+                Text { text = "count: {controller.count}" }
+                Button {
+                    label = "bump x2"
+                    on-click = => {
+                        controller.bump()
+                        controller.bump()
+                    }
+                }
+            }
+
+            Card {
+                Text { text = "single stmt callback" }
+                Button {
+                    label = "bump x1"
+                    on-click = => controller.bump()
+                }
+            }
+        }
+    }
+}

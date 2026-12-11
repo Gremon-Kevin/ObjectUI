@@ -1,0 +1,92 @@
+[package]
+name = "objectui-wayland"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Wayland-rs client platform backend for GPUI (target platform)."
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = ["wayland"]
+wayland = []
+# When the crate is built on non-Linux, lib.rs emits a compile_error and
+# no source is compiled. All deps are Linux-gated so Windows `cargo check
+# --workspace` skips this crate entirely.
+
+# ---- Cross-platform deps (compile on all OS, but lib.rs is empty on non-Linux) ----
+[dependencies]
+objectui-core = { workspace = true }
+objectui-render = { workspace = true }
+objectui-vulkano = { workspace = true }
+anyhow.workspace = true
+log.workspace = true
+futures.workspace = true
+rustc-hash.workspace = true
+parking_lot = { workspace = true }
+smallvec = { workspace = true }
+
+# ---- Linux-only deps (wayland + calloop + xkbcommon) ----
+[target.'cfg(target_os = "linux")'.dependencies]
+objectui-core = { workspace = true }
+objectui-vulkano = { workspace = true }
+vulkano = { workspace = true }
+raw-window-handle = { workspace = true }
+
+calloop = { workspace = true }
+calloop-wayland-source = { workspace = true }
+
+wayland-client = { workspace = true }
+wayland-protocols = { workspace = true, features = ["client", "staging", "unstable"] }
+wayland-backend = { workspace = true, features = ["client_system", "dlopen"] }
+wayland-cursor = { workspace = true }
+wayland-protocols-plasma = { workspace = true, features = ["client"] }
+wayland-protocols-wlr = { workspace = true, features = ["client"] }
+
+xkbcommon = { workspace = true }
+filedescriptor = { workspace = true }
+open = { workspace = true }
+
+bitflags = { workspace = true }
+collections = { workspace = true }
+objectui-util = { workspace = true }
+# 融化遗留：源码用旧名 `gpui_util`，各 .rs 顶部 `use objectui_util as gpui_util;` 别名。
+# 下面三 crate 在原 gpui_linux 用但之前没加进本 crate deps（Windows 上 cfg-gated
+# 不编译未暴露）。accesskit/accesskit_unix 用于 window.rs 的 a11y adapter；
+# ashpd 用于 platform.rs 的 XDG portal（文件选择/open_uri/keyring）；
+# oo7 用于 platform.rs 的 org.freedesktop.Secret keyring。
+accesskit = { workspace = true }
+accesskit_unix = { workspace = true }
+ashpd = { workspace = true }
+oo7 = { workspace = true }
+url = { workspace = true }
+uuid = { workspace = true }
+libc = { workspace = true }
+smol = { workspace = true }
+strum = { workspace = true }
+parking_lot = { workspace = true }
+smallvec = { workspace = true }
+anyhow = { workspace = true }
+log = { workspace = true }
+futures = { workspace = true }
+rustc-hash = { workspace = true }
+
+# ---- Linux-only dev-deps (for examples: gallery + interp demos) ----
+# 门控到 linux：wayland crate 在非 linux 上 lib.rs 不编译，examples 也只在
+# linux 上构建（`#![cfg_attr]` / 平台类型）。这些 dev-dep 供 examples 用：
+# `objectui` facade（bridge/register_bridges/dsl/BridgeDispatch）、
+# `objectui-kit`（DSL import `objectui_kit::*` 经 interp 构造的控件路径）、
+# `objectui-theme`（interp_theme 的 ThemeMode）、`objectui-interp`
+# （Interp/Reloader）。
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+objectui = { workspace = true }
+# `#[bridge]` 宏（经 `objectui::bridge` re-export）展开成 `::objectui_bridge::...`
+# 绝对路径；examples 用 `#[bridge]` 故需直接依赖本 crate（transitive dep 不
+# 能被 `::objectui_bridge` 绝对路径引用）。
+objectui-bridge = { workspace = true }
+objectui-kit = { workspace = true }
+objectui-theme = { workspace = true }
+objectui-interp = { workspace = true }

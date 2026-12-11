@@ -1,0 +1,38 @@
+// for_if_view.oui — M4.1 深化 demo：for / if-else / let / 表达式求值 (DSL v0.3)
+
+import objectui_kit::{Column, Text, Button}
+
+component ForIfView {
+    prop controller: TodoController
+
+    render {
+        Column {
+            gap = 8
+            Text {
+                text = "Todo list:"
+            }
+            for item in controller.items {
+                Text {
+                    text = "{item.text}"
+                }
+            }
+            if controller.show_all {
+                Text {
+                    text = "showing all"
+                }
+            } else {
+                Text {
+                    text = "filtered"
+                }
+            }
+            let summary = controller.show_all ? "all" : "filtered"
+            Text {
+                text = "summary: {summary}"
+            }
+            Button {
+                label    = "toggle"
+                on-click = => controller.toggle()
+            }
+        }
+    }
+}

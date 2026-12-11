@@ -1,0 +1,59 @@
+// default.theme — ObjectUI 主题定义（M7.3 Part H）
+//
+// 通过 `import "themes/default.theme"` 引用。只允许 theme/class/keyframes
+// 声明（不允许 component）。Light + Dark 双主题；控件样式覆写示例
+// （button.bg/fg/hover.bg/pressed.bg）。
+
+theme Light {
+    color.fg = #181818
+    color.bg = #fafafa
+    color.primary = #3366cc
+    color.muted = #e8e8e8
+    color.error = #cc3333
+    color.accent = #9933cc
+    color.border = #cccccc
+
+    interaction.hover_opacity = 0.88
+    interaction.pressed_opacity = 0.72
+    interaction.focus_opacity = 0.95
+    interaction.disabled_opacity = 0.40
+    interaction.selected_opacity = 0.85
+
+    animation.duration_ms = 150
+    animation.easing = "ease_in_out"
+
+    button.bg = #3366cc
+    button.fg = #ffffff
+    button.hover.bg = #4477dd
+    button.pressed.bg = #2255aa
+
+    switch.bg_on = #3366cc
+    switch.bg_off = #cccccc
+}
+
+theme Dark {
+    color.fg = #ebebeb
+    color.bg = #181a22
+    color.primary = #4d9fff
+    color.muted = #2a2d3a
+    color.error = #ff5555
+    color.accent = #cc66ff
+    color.border = #3a3d4a
+
+    interaction.hover_opacity = 0.90
+    interaction.pressed_opacity = 0.75
+    interaction.focus_opacity = 0.95
+    interaction.disabled_opacity = 0.40
+    interaction.selected_opacity = 0.85
+
+    animation.duration_ms = 180
+    animation.easing = "ease_in_out"
+
+    button.bg = #4d9fff
+    button.fg = #ffffff
+    button.hover.bg = #6db5ff
+    button.pressed.bg = #2a7ae0
+
+    switch.bg_on = #4d9fff
+    switch.bg_off = #3a3d4a
+}

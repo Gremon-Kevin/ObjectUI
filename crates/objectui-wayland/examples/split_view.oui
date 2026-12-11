@@ -1,0 +1,38 @@
+// split_view.oui — M6.7 Split draggable divider demo (DSL v0.3)
+
+import objectui_kit::{Column, Row, Text, Split}
+
+component SplitView {
+    prop controller: SplitController
+    render {
+        Column {
+            gap = 8
+            padding = [16, 20]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "M6.7 Split demo — drag the divider" }
+
+            Split {
+                ratio = controller.ratio
+                on-resize = => controller.set_ratio(r)
+                first {
+                    Column {
+                        padding = [8]
+                        bg = "#222"
+                        Text { text = "first pane" }
+                    }
+                }
+                second {
+                    Column {
+                        padding = [8]
+                        bg = "#333"
+                        Text { text = "second pane" }
+                    }
+                }
+            }
+
+            Text { text = "ratio: {controller.ratio}" }
+        }
+    }
+}

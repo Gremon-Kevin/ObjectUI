@@ -1,0 +1,74 @@
+// kit_view.oui — M4.x 全能力 demo (DSL v0.3)
+
+import objectui_kit::{Column, Row, Text, Button, Checkbox, Slider, TextField, ProgressBar, ScrollView, Tooltip, Menu, MenuItem}
+
+component TodoRow {
+    prop controller: DemoController
+    render {
+        Row {
+            padding = [4, 8]
+            gap = 8
+            items = "center"
+            Checkbox {
+                checked <=> controller.done
+            }
+            << children
+        }
+    }
+}
+
+component KitView {
+    prop controller: DemoController
+    render {
+        Column {
+            gap = 8
+            padding = [12]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "M4.x demo" }
+
+            // M4.4 slot 注入 + M4.2 <=> 在子组件
+            TodoRow {
+                Text { text = "{controller.name}" }
+            }
+
+            // M4.3 => { block } 多语句回调
+            Button {
+                label = "bump x2"
+                on-click = => {
+                    controller.bump()
+                    controller.bump()
+                }
+            }
+
+            // M4.2 Slider <=>
+            Slider {
+                value <=> controller.volume
+            }
+
+            ProgressBar { value = controller.progress }
+
+            TextField {
+                value = "count: {controller.count}"
+                placeholder = "read-only"
+            }
+
+            ScrollView {
+                for i in controller.counts {
+                    Text { text = "item {i}" }
+                }
+            }
+
+            Tooltip { content = "a tooltip" }
+
+            Menu {
+                MenuItem {
+                    label = "bump"
+                    on-select = => controller.bump()
+                }
+                MenuItem { label = "noop" }
+            }
+        }
+    }
+}

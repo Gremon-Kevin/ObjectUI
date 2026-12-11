@@ -1,0 +1,39 @@
+[package]
+name = "objectui-win32"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Windows (Win32) platform backend for GPUI — dev path on Windows. Target platform is objectui-wayland."
+
+[dependencies]
+objectui-core = { workspace = true }
+objectui-render = { workspace = true }
+objectui-bridge = { workspace = true }
+objectui = { workspace = true }
+objectui-vulkano = { workspace = true }
+raw-window-handle = { workspace = true }
+vulkano = { workspace = true }
+windows = { workspace = true }
+anyhow.workspace = true
+log.workspace = true
+futures.workspace = true
+rustc-hash.workspace = true
+calloop.workspace = true
+
+[dev-dependencies]
+image = { workspace = true }
+smallvec = { workspace = true }
+objectui-kit = { workspace = true }
+objectui-theme = { workspace = true }
+objectui-interp = { workspace = true }
+objectui-host = { path = "../objectui-host" }
+# 带 `dylib_export` feature：该 crate 的 `crate-type=["rlib","cdylib"]` 总产
+# cdylib，但 6 个 `#[unsafe(no_mangle)]` C ABI 导出符号（`oui_controller_*`）
+# 由 `dylib_export` feature 门控。不带 feature 时这些符号被 cfg 排除 →
+# `.def` 为空 → mingw `ld` 对 `-shared` 无显式导出时自动导出全部公开符号
+# （~14 万）→ 超 PE ~65535 ordinal 上限（`export ordinal too large: 140345`）。
+# 带 feature 时 `.def` 列 6 个真实导出符号，ld 只导出这 6 个，链接正常。
+# `dylib_demo` example 运行时 dlopen 这些符号，故 dev-dep 必须带 feature。
+objectui-dylib-demo = { path = "../objectui-dylib-demo", features = ["dylib_export"] }

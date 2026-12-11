@@ -1,0 +1,121 @@
+[package]
+name = "objectui-kit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "General-purpose widget kit extending GPUI."
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = [
+    "button", "checkbox", "slider", "text-field", "scroll-view", "progress",
+    "menu", "tooltip", "dialog", "drawer", "tab-bar", "form", "combo-box",
+    "tree-view", "split",
+    # M7.1 new controls
+    "switch", "radio", "chip", "card", "divider", "avatar", "breadcrumb",
+    "app-bar", "alert", "empty-state", "pagination", "segmented-control",
+    "image", "accordion", "clipboard",
+    # M7.1 batch 1: layout
+    "wrap", "grid", "collapsible", "spacer",
+    # M7.1 batch 2: display
+    "badge", "icon", "skeleton", "timeline", "statistic",
+    # M7.1 batch 3: feedback
+    "toast", "popconfirm", "result-widget",
+    # M7.1 batch 4: action
+    "button-group", "dropdown-button", "speed-dial",
+    # M7.1 batch 5: input
+    "number-field", "stepper", "search-field", "text-area", "upload",
+    "auto-complete", "color-picker", "date-picker", "time-picker", "otp-input",
+    # M7.1 batch 6: data
+    "table",
+    # M7.1 batch 7: nav
+    "sidebar", "bottom-nav", "menubar", "status-bar",
+    # M7.3: file-manager style cells
+    "tile", "banner",
+    # Phase 1 deferred: virtual list
+    "virtual-list",
+]
+button = []
+checkbox = []
+slider = []
+text-field = []
+scroll-view = []
+virtual-list = []
+progress = []
+menu = []
+tooltip = []
+# Later (M6):
+dialog = []
+drawer = []
+combo-box = []
+tree-view = []
+tab-bar = []
+form = []
+split = []
+# M7.1 new controls:
+switch = []
+radio = []
+chip = []
+card = []
+divider = []
+avatar = []
+breadcrumb = []
+app-bar = []
+alert = []
+empty-state = []
+pagination = []
+segmented-control = []
+image = []
+accordion = []
+clipboard = ["dep:objectui", "dep:objectui-bridge"]
+# M7.1 batch 1: layout
+wrap = []
+grid = []
+collapsible = []
+spacer = []
+# M7.1 batch 2: display
+badge = []
+icon = []
+skeleton = []
+timeline = []
+statistic = []
+# M7.1 batch 3: feedback
+toast = []
+popconfirm = []
+result-widget = []
+# M7.1 batch 4: action
+button-group = []
+dropdown-button = []
+speed-dial = []
+# M7.1 batch 5: input
+number-field = []
+stepper = []
+search-field = []
+text-area = []
+upload = []
+auto-complete = []
+color-picker = []
+date-picker = []
+time-picker = []
+otp-input = []
+# M7.1 batch 6: data
+table = []
+# M7.1 batch 7: nav
+sidebar = []
+bottom-nav = []
+menubar = []
+status-bar = []
+# M7.3: file-manager style cells
+tile = []
+banner = []
+
+[dependencies]
+objectui-core = { workspace = true }
+objectui-theme = { workspace = true }
+accesskit.workspace = true
+objectui = { workspace = true, optional = true }
+objectui-bridge = { workspace = true, optional = true }

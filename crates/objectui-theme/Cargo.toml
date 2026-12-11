@@ -1,0 +1,17 @@
+[package]
+name = "objectui-theme"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "ObjectUI theme system — token set, light/dark, live switch (DESIGN §3.13)."
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+objectui-core = { workspace = true }
+objectui-bridge = { workspace = true }
+objectui-animation = { workspace = true }
+objectui = { workspace = true }

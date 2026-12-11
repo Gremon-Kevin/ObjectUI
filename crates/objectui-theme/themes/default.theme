@@ -1,0 +1,71 @@
+// default.theme — ObjectUI 主题定义（M7.3 Part H / DSL v2）
+//
+// 通过 `import "themes/default.theme"` 引用。只允许 theme/class/keyframes
+// 声明（不允许 component）。Light + Dark 双主题。
+//
+// v2 控件模板（人类可读）：`button { background-color = ..; hover { .. } }`
+// 与 v1 dotted path（`button.bg = ..`）等价，二选一；模板块是推荐写法。
+
+theme Light {
+    // ── 语义 token ──
+    color.fg = #181818
+    color.bg = #fafafa
+    color.primary = #3366cc
+    color.muted = #e8e8e8
+    color.error = #cc3333
+    color.accent = #9933cc
+    color.border = #cccccc
+
+    interaction.hover_opacity = 0.88
+    interaction.pressed_opacity = 0.72
+    interaction.focus_opacity = 0.95
+    interaction.disabled_opacity = 0.40
+    interaction.selected_opacity = 0.85
+
+    animation.duration_ms = 150
+    animation.easing = "ease_in_out"
+
+    // ── 控件模板（v2 块语法）──
+    button {
+        background-color = #3366cc
+        color = #ffffff
+        hover  { background-color = #4477dd }
+        active { background-color = #2255aa }
+        focus  { background-color = #4477dd }
+    }
+    switch {
+        background-color = #cccccc
+        checked { background-color = #3366cc }
+    }
+}
+
+theme Dark {
+    color.fg = #ebebeb
+    color.bg = #181a22
+    color.primary = #4d9fff
+    color.muted = #2a2d3a
+    color.error = #ff5555
+    color.accent = #cc66ff
+    color.border = #3a3d4a
+
+    interaction.hover_opacity = 0.90
+    interaction.pressed_opacity = 0.75
+    interaction.focus_opacity = 0.95
+    interaction.disabled_opacity = 0.40
+    interaction.selected_opacity = 0.85
+
+    animation.duration_ms = 180
+    animation.easing = "ease_in_out"
+
+    button {
+        background-color = #4d9fff
+        color = #ffffff
+        hover  { background-color = #6db5ff }
+        active { background-color = #2a7ae0 }
+        focus  { background-color = #6db5ff }
+    }
+    switch {
+        background-color = #3a3d4a
+        checked { background-color = #4d9fff }
+    }
+}

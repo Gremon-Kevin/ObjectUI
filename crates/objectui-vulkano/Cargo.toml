@@ -1,0 +1,33 @@
+[package]
+name = "objectui-vulkano"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Vulkan (vulkano) renderer backend for GPUI."
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []
+
+[dependencies]
+objectui-core = { workspace = true }
+objectui-render = { workspace = true }
+vulkano = { workspace = true }
+raw-window-handle = { workspace = true }
+anyhow.workspace = true
+log.workspace = true
+# M2.2/M2.3 glyph atlas + text path.
+etagere = { workspace = true }
+swash = { workspace = true }
+cosmic-text = { workspace = true }
+parking_lot = { workspace = true }
+bytemuck = { workspace = true }
+
+[build-dependencies]
+# Pure-Rust WGSL→SPIR-V compiler (no external binary toolchain needed).
+# Used at build time to turn shaders/*.wgsl into OUT_DIR/*.spv.
+naga = { version = "30", features = ["wgsl-in", "spv-out"] }

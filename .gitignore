@@ -1,0 +1,19 @@
+# 构建产物
+/target
+**/target/
+
+# 本地工具配置（不属于源码）
+.claude/
+.workbuddy/
+
+# 日志 / 临时输出
+*.log
+*.err
+scripts/__pycache__/
+
+# 打包快照与临时截图
+*.zip
+*.ppm
+
+# 本机记事
+新建 文本文档.txt

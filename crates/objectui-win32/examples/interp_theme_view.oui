@@ -1,0 +1,51 @@
+// interp_theme_view.oui — 主题系统验收 demo（M7.3）
+// 展示：import .theme 文件 + Light/Dark 切换 + 控件样式从主题读取。
+
+import objectui_kit::{Column, Row, Text, Button, Checkbox, Slider, Switch}
+
+component ThemeDemoView {
+    prop controller: ThemeController
+    render {
+        Column {
+            gap = 12
+            padding = [24]
+            bg = theme.color.bg
+            text-color = theme.color.fg
+
+            Text { text = "ObjectUI 主题系统" }
+
+            if controller.dark_mode {
+                Text { text = "mode = dark" }
+            } else {
+                Text { text = "mode = light" }
+            }
+
+            Button {
+                label = "Toggle Light / Dark"
+                on-click = => controller.toggle()
+            }
+
+            Row {
+                gap = 12
+                Switch {
+                    checked <=> controller.dark_mode
+                }
+                Text { text = "Dark mode (switch)" }
+            }
+
+            Row {
+                gap = 12
+                Checkbox {
+                    checked <=> controller.flagged
+                }
+                Text { text = "Sample checkbox" }
+            }
+
+            Slider {
+                value <=> controller.volume
+            }
+
+            Button { label = "Primary" }
+        }
+    }
+}

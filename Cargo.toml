@@ -1,0 +1,408 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/objectui-core",
+    "crates/objectui-bridge",
+    "crates/objectui-codegen",
+    "crates/objectui-kit",
+    "crates/objectui-dsl",
+    "crates/objectui-interp",
+    "crates/objectui-animation",
+    "crates/objectui-theme",
+    "crates/objectui-render",
+    "crates/objectui-wayland",
+    "crates/objectui-win32",
+    "crates/objectui-vulkano",
+    "crates/objectui",
+    "crates/objectui-host",
+    "crates/objectui-dylib-demo",
+    "crates/oui",
+    # Phase C 搬迁进来的 11 个原 zed-internal 闭包 crate（objectui-core 的
+    # 传递依赖）。必须作为 workspace member 才能用 `.workspace = true`
+    # 继承 workspace 的 edition/lints/依赖版本。
+    "crates/collections",
+    "crates/derive_refineable",
+    "crates/refineable",
+    "crates/scheduler",
+    "crates/sum_tree",
+    "crates/objectui-macros",
+    "crates/objectui-shared-string",
+    "crates/objectui-util",
+    "crates/objectui-http-client",
+    "crates/objectui-forma",
+]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+authors = ["ObjectUI Contributors"]
+publish = false
+
+# =============================================================================
+# [workspace.dependencies]
+#
+# Phase C (彻底解耦): the gpui source tree + its 11 zed-internal closure
+# crates have been physically relocated into `crates/`. No `zed/` path
+# references remain. The 3 `gpui_*` utility crates were renamed to
+# `objectui-*` (no `gpui` name in the workspace). The 8 `gpui_*` platform
+# backends were dropped (objectui has its own). Third-party dep versions
+# are inherited from this section by the moved crates' `.workspace = true`.
+# =============================================================================
+[workspace.dependencies]
+
+# ---- Phase C (彻底解耦): the 11 zed-internal closure crates needed by
+# objectui-core have been physically relocated from `zed/crates/` into
+# `crates/`. The 3 `gpui_*` utility crates were renamed to `objectui-*`
+# (no `gpui` name remains). The 8 `gpui_*` platform backends (apple/linux/
+# macos/platform/windows/web/wgpu/tokio) were DROPPED — objectui has its
+# own backends (objectui-win32/objectui-wayland/objectui-vulkano). The
+# `gpui` workspace alias was dropped — every `gpui.workspace = true` /
+# `use gpui::...` in the renamed crates now goes through `objectui-core`
+# directly with an internal `use objectui_core as gpui;` alias. The
+# `util_macros` and `http_client` crates were NOT moved: objectui-core
+# only used them in `#[cfg(test)]` modules (test-support/bench features),
+# which are never enabled, so the deps were dropped from objectui-core's
+# [dependencies]. `util`/`media`/`path`/`perf`/`gpui_platform` etc. were
+# never in objectui-core's dep closure and are NOT moved. `zed/` is now
+# fully deletable.
+collections = { path = "crates/collections" }
+derive_refineable = { path = "crates/derive_refineable" }
+refineable = { path = "crates/refineable" }
+scheduler = { path = "crates/scheduler" }
+sum_tree = { path = "crates/sum_tree" }
+objectui-macros = { path = "crates/objectui-macros" }
+objectui-shared-string = { path = "crates/objectui-shared-string" }
+objectui-util = { path = "crates/objectui-util" }
+objectui-http-client = { path = "crates/objectui-http-client" }
+objectui-core = { path = "crates/objectui-core" }
+objectui-bridge = { path = "crates/objectui-bridge" }
+objectui-codegen = { path = "crates/objectui-codegen" }
+objectui-dsl = { path = "crates/objectui-dsl" }
+objectui-interp = { path = "crates/objectui-interp" }
+objectui-kit = { path = "crates/objectui-kit" }
+objectui-animation = { path = "crates/objectui-animation" }
+objectui-theme = { path = "crates/objectui-theme" }
+objectui-render = { path = "crates/objectui-render" }
+objectui-vulkano = { path = "crates/objectui-vulkano" }
+objectui-win32 = { path = "crates/objectui-win32" }
+objectui-wayland = { path = "crates/objectui-wayland" }
+objectui = { path = "crates/objectui" }
+oui = { path = "crates/oui" }
+
+# ---- THIRD-PARTY: verbatim from zed root (gpui closure) ----
+accesskit = { version = "0.24.0", features = ["enumn"] }
+accesskit_macos = "0.26.0"
+accesskit_unix = "0.21.0"
+accesskit_windows = "0.33.1"
+anyhow = "1.0.86"
+ashpd = { version = "0.13", default-features = false, features = [
+    "async-io",
+    "notification",
+    "open_uri",
+    "file_chooser",
+    "settings",
+    "trash"
+] }
+# oo7: org.freedesktop.Secret keyring（platform.rs 的 secret-service 读路径用）。
+# Linux-only（wayland crate 消费）；Windows 构建因 wayland cfg-gated 不拉此依赖。
+oo7 = "0.3"
+async-channel = "2.5.0"
+async-compression = { version = "0.4", features = ["bzip2", "gzip", "futures-io"] }
+async-fs = "2.1"
+async-task = "4.7"
+async_zip = { version = "0.0.18", features = ["deflate", "deflate64"] }
+backtrace = "0.3"
+bitflags = "2.6.0"
+block = "0.1"
+block2 = "0.6"
+bytes = "1.0"
+chrono = { version = "0.4", features = ["serde"] }
+cocoa = "=0.26.0"
+console_error_panic_hook = "0.1.7"
+core-foundation = "0.10"
+core-foundation-sys = "0.8.6"
+core-graphics = "0.24"
+core-text = "21"
+core-video = { version = "0.5.2", features = ["metal"] }
+criterion = { version = "0.5", features = ["html_reports"] }
+ctor = "1.0.12"
+derive_more = { version = "2.1.1", features = [
+    "add",
+    "add_assign",
+    "deref",
+    "deref_mut",
+    "display",
+    "from",
+    "from_str",
+    "mul",
+    "mul_assign",
+    "not",
+] }
+dirs = "6.0"
+dunce = "1.0"
+env_logger = "0.11"
+etagere = "0.2"
+flume = "0.12"
+foreign-types = "0.5"
+futures = "0.3.32"
+futures-concurrency = "7.7.1"
+futures-lite = "1.13"
+globset = "0.4"
+hdrhistogram = "7"
+heapless = "0.9.2"
+heck = "0.5"
+http = "1.1"
+http-body = "1.0"
+image = { version = "0.25.1", default-features = false, features = [
+    "bmp",
+    "dds",
+    "exr",
+    "ff",
+    "gif",
+    "hdr",
+    "ico",
+    "jpeg",
+    "png",
+    "pnm",
+    "qoi",
+    "rayon",
+    "tga",
+    "tiff",
+    "webp",
+] }
+indexmap = { version = "2.7.0", features = ["serde"] }
+inventory = "0.3.19"
+itertools = "0.14.0"
+js-sys = "0.3"
+libc = "0.2"
+log = { version = "0.4.16", features = ["kv_unstable_serde", "serde"] }
+mach2 = "0.5"
+metal = "0.33"
+nix = "0.29"
+notify-rust = "4"
+objc = "0.2"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = [
+    "NSButton",
+    "NSControl",
+    "NSGraphics",
+    "NSResponder",
+    "NSView",
+    "NSWindow",
+    "objc2-core-foundation",
+] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = [
+    "NSArray",
+    "NSAttributedString",
+    "NSBundle",
+    "NSCoder",
+    "NSData",
+    "NSDate",
+    "NSDictionary",
+    "NSEnumerator",
+    "NSError",
+    "NSGeometry",
+    "NSNotification",
+    "NSNull",
+    "NSObjCRuntime",
+    "NSObject",
+    "NSProcessInfo",
+    "NSRange",
+    "NSRunLoop",
+    "NSSet",
+    "NSString",
+    "NSURL",
+    "NSUndoManager",
+    "NSValue",
+    "objc2-core-foundation",
+    "std",
+] }
+objc2-user-notifications = "0.3"
+parking_lot = "0.12.1"
+pathfinder_geometry = "0.5"
+percent-encoding = "2.3.2"
+pollster = "0.4.0"
+postage = { version = "0.5", features = ["futures-traits"] }
+pretty_assertions = { version = "1.3.0", features = ["unstable"] }
+proc-macro2 = "1.0.93"
+profiling = "1"
+proptest = { version = "1.6", features = ["attr-macro"] }
+quote = "1.0.9"
+rand = "0.9"
+raw-window-handle = "0.6"
+rayon = "1.8"
+regex = "1.5"
+resvg = { version = "0.46.0", default-features = false, features = [
+    "text",
+    "system-fonts",
+    "memmap-fonts",
+    "raster-images",
+] }
+rust-embed = { version = "8.11", features = ["include-exclude"] }
+rustc-hash = "2.1.0"
+# scap (zed-scap) dropped in Phase C: screen-capture feature was removed from
+# objectui-core during Phase B (unfetchable git rev + feature unused). Not
+# referenced by any workspace member anymore.
+# scap = { git = "https://github.com/zed-industries/scap", rev = "4afea48c3b002197176fb19cd0f9b180dd36eaac", default-features = false, package = "zed-scap", version = "0.0.8-zed" }
+schemars = { version = "1.0", features = ["indexmap2"] }
+semver = { version = "1.0", features = ["serde"] }
+serde = { version = "1.0.221", features = ["derive", "rc"] }
+serde_json = { version = "1.0.144", features = ["preserve_order", "raw_value"] }
+serde_json_lenient = { version = "0.2", features = [
+    "preserve_order",
+    "raw_value",
+] }
+serde_urlencoded = "0.7"
+sha2 = "0.10"
+shlex = "1.3.0"
+slotmap = "1.0.6"
+smallvec = { version = "1.6", features = ["union", "const_new"] }
+smol = "2.0"
+stacksafe = "1.0"
+strum = { version = "0.27.2", features = ["derive"] }
+swash = "0.2.6"
+syn = { version = "2.0.101", features = ["full", "extra-traits", "visit-mut"] }
+take-until = "0.2.0"
+tempfile = "3.20.0"
+thiserror = "2.0.12"
+tracing = { version = "0.1.40", features = ["attributes"] }
+unicase = "2.6"
+unicode-bidi = { version = "0.3.18", default-features = false, features = [
+    "hardcoded-data",
+] }
+unicode-segmentation = "1.10"
+url = "2.2"
+usvg = { version = "0.46.0", default-features = false }
+uuid = { version = "1.1.2", features = ["v4", "v5", "v7", "serde"] }
+walkdir = "2.5"
+wasm-bindgen = "0.2.120"
+wasm-bindgen-futures = "0.4"
+web-time = "1.1.0"
+wgpu = "29.0.4"
+which = "6.0.0"
+windows-core = "0.61"
+
+# ---- ObjectUI own deps (NOT part of gpui closure) ----
+# Renderer + platform backends (M1+).
+vulkano = "0.34"
+wayland-client = "0.31"
+wayland-protocols = "0.32"
+wayland-backend = "0.3"
+wayland-cursor = "0.31"
+wayland-protocols-plasma = "0.3"
+wayland-protocols-wlr = "0.3"
+xkbcommon = "0.8"
+filedescriptor = "0.8.2"
+open = "5.2.0"
+# Text shaping + rasterization (M2.3 glyph atlas; same versions gpui_wgpu uses).
+cosmic-text = "0.19.0"
+bytemuck = "1"
+# DSL tooling (M4).
+winnow = "0.6"
+notify = "6"
+# Event loop (objectui-win32 dev stack; objectui-wayland will reuse for wl fd polling).
+calloop = "0.14"
+calloop-wayland-source = "0.4.1"
+
+# ---- windows crate (table-form, MUST be last in [workspace.dependencies]) ----
+[workspace.dependencies.windows]
+version = "0.61"
+features = [
+    "Data_Xml_Dom",
+    "Foundation_Numerics",
+    "Globalization_DateTimeFormatting",
+    "Storage_Search",
+    "Storage_Streams",
+    "System_Threading",
+    "UI_Notifications",
+    "UI_ViewManagement",
+    "Wdk_System_SystemServices",
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Direct3D_Fxc",
+    "Win32_Graphics_DirectComposition",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_DirectManipulation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Imaging",
+    "Win32_Graphics_Hlsl",
+    "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_Security_Credentials",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_Storage_Packaging_Appx",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_DataExchange",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Performance",
+    "Win32_System_Pipes",
+    "Win32_System_RestartManager",
+    "Win32_System_SystemInformation",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_System_WinRT",
+    "Win32_UI_Controls",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_Ime",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Input_Pointer",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Media",
+]
+
+# =============================================================================
+# [patch.crates-io]
+# Replicate the subset of zed's patches that affect gpui's closure:
+#   - calloop: gpui_linux declares `calloop = "0.14.3"` directly; zed's fork
+#     has API changes gpui_linux relies on.
+#   - async-task: scheduler declares `async-task.workspace = true`; smol-rs
+#     fork rev b4486cd is what zed ships.
+# Other zed patches (async-process, notify, notify-types, tree-sitter-language,
+# windows-capture, livekit, libwebrtc, webrtc-sys) are NOT in gpui's closure
+# and omitted. Add if a future vendor crate pulls them in.
+# =============================================================================
+[patch.crates-io]
+# TODO(M0): zed patches calloop (no-rev floating fork) and async-task (smol-rs
+# fork rev b4486cd). Git fetch fails here via schannel SSL. Try crates.io
+# versions first; re-enable if gpui closure needs fork-specific API.
+# calloop = { git = "https://github.com/zed-industries/calloop" }
+# async-task = { git = "https://github.com/smol-rs/async-task.git", rev = "b4486cd71e4e94fbda54ce6302444de14f4d190e" }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[profile.dev]
+opt-level = 0
+# 缩小 debug 二进制（每个 example ~640MB → ~150MB）：仅行号 debuginfo，
+# 无内联变量值。调试断点仍工作；回溯变量值缺失（可临时改回 `debug = true`）。
+debug = "line-tables-only"
+# 仅在真正需要调试的 crate 上剥离（保持 deps 不重复展开符号）。
+strip = "none"
+# 注：`split-debuginfo = "packed"` 在 Windows GNU (mingw) 工具链下是空操作
+# （无 .dwp 生成，debuginfo 仍在 .exe）。只对 MSVC 有用。mingw 下省体积
+# 靠 `incremental = false`（.cargo/config，省 incremental 目录）+ 保持
+# `debug = "line-tables-only"`（debuginfo 本身已最小）。
+
+[profile.release]
+opt-level = 3   # 性能优先（不退到 "z"）
+lto = "thin"    # 跨 crate 去冗余（thin 链接快、对运行时无负面）
+codegen-units = 1  # 更佳优化质量（链接慢一次，无运行时代价）

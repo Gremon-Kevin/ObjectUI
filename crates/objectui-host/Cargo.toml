@@ -1,0 +1,18 @@
+[package]
+name = "objectui-host"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Dynamic library hot-reload host: dlopen controller cdylib + C ABI wrapper implementing BridgeHandle."
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+objectui-bridge = { path = "../objectui-bridge" }
+objectui-core = { path = "../objectui-core" }
+# dlopen 跨平台加載（Windows LoadLibrary / Linux dlopen）。同 Rust 工具鏈編
+# 的 cdylib 才可熱重載（same-compiler 契約，由 workspace MSRV 1.85 保證）。
+libloading = "0.8"

@@ -1,0 +1,17 @@
+[package]
+name = "objectui-dsl"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "QML-style declarative UI DSL: lexer, parser, AST."
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []
+
+[dependencies]
+# Parser combinator / lexer. Deferred until M4 picks a crate (winnow or logos+chumsky).

@@ -1,0 +1,36 @@
+// interp_for_if_view.oui — M6.1 interp 控制流 parity demo (DSL v0.3)
+
+import objectui_kit::{Column, Row, Text, Button}
+
+component InterpView {
+    prop controller: ForIfController
+
+    render {
+        Column {
+            gap = 8
+            padding = [16, 20]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "M6.1 interp for/if/let" }
+
+            for n in controller.counts {
+                Text { text = "count: {n}" }
+            }
+
+            if controller.show_all {
+                Text { text = "showing all" }
+            } else {
+                Text { text = "filtered" }
+            }
+
+            let summary = controller.show_all ? "all" : "filtered"
+            Text { text = "summary: {summary}" }
+
+            Button {
+                label    = "toggle"
+                on-click = => controller.toggle()
+            }
+        }
+    }
+}

@@ -1,0 +1,53 @@
+// animate_view.oui — M7.2 transition 块 + Spinner + Dialog 动画
+
+import objectui_kit::{Column, Row, Text, Button, Spinner, Dialog}
+
+component AnimateView {
+    prop controller: AnimateController
+    render {
+        Column {
+            gap = 12
+            padding = [16]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "M7.2 animation demo" }
+
+            Spinner {}
+
+            Column {
+                transition {
+                    duration = 400
+                    easing = "ease_in_out"
+                    properties = ["opacity"]
+                }
+                opacity = controller.visible ? 1.0 : 0.0
+                Text { text = "fades in" }
+            }
+
+            // bg mount 渐变（Phase 1）：from→to HSLA 各分量 lerp。
+            Column {
+                transition {
+                    duration = 600
+                    easing = "ease_in_out"
+                    properties = ["bg"]
+                    from = "#3b82f6"
+                    to = "#ef4444"
+                }
+                padding = [8]
+                Text { text = "bg fades blue→red on mount" }
+            }
+
+            Button {
+                label = "toggle dialog"
+                on-click = => controller.toggle_dialog()
+            }
+
+            Dialog {
+                open = controller.dialog_open
+                on-close = => controller.close_dialog()
+                Text { text = "Dialog content" }
+            }
+        }
+    }
+}

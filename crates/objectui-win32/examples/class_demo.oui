@@ -1,0 +1,67 @@
+// class_demo.oui — M7.0 class + state blocks + color literals + theme (DSL v0.3)
+
+import objectui_kit::{Column, Button, Text}
+
+// Theme declaration: color tokens resolved at runtime.
+theme Light {
+    color.primary = #0066cc
+    color.secondary = #6c757d
+    color.fg = #1a1a1a
+    color.bg = #f5f5f5
+}
+
+// Class declarations: base style + hover/pressed state blocks.
+// Uses theme.color.X references + color functions (lighten/darken).
+class primary {
+    bg = theme.color.primary
+    text-color = #ffffff
+    hover {
+        bg = lighten(theme.color.primary, 0.08)
+    }
+    pressed {
+        bg = darken(theme.color.primary, 0.12)
+    }
+}
+
+class secondary {
+    bg = theme.color.secondary
+    text-color = #ffffff
+    hover {
+        bg = lighten(theme.color.secondary, 0.08)
+    }
+    pressed {
+        bg = darken(theme.color.secondary, 0.12)
+    }
+}
+
+component ClassDemo {
+    prop controller: ClassController
+
+    render {
+        Column {
+            gap = 16
+            padding = [24, 32]
+            bg = theme.color.bg
+
+            Text {
+                text = "Class + State Block Demo"
+            }
+
+            Button {
+                class = "primary"
+                label = "Primary Button"
+                on-click = => controller.increment()
+            }
+
+            Button {
+                class = "secondary"
+                label = "Secondary Button"
+                on-click = => controller.decrement()
+            }
+
+            Text {
+                text = "Count: {controller.count}"
+            }
+        }
+    }
+}

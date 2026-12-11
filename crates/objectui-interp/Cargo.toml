@@ -1,0 +1,28 @@
+[package]
+name = "objectui-interp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "DSL interpreter: AST → GPUI element tree + hot reload."
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = ["hot-reload"]
+# 启用 `notify` 文件监听 + 跨线程 AST swap（M5）。
+hot-reload = ["notify"]
+
+[dependencies]
+objectui-core = { workspace = true }
+objectui-bridge = { workspace = true }
+objectui-kit = { workspace = true }
+objectui-dsl = { workspace = true }
+objectui-theme = { workspace = true }
+notify = { workspace = true, optional = true }
+log = { workspace = true }
+
+[dev-dependencies]
+objectui-core = { workspace = true, features = ["test-support"] }

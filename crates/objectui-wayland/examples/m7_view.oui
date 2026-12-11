@@ -1,0 +1,70 @@
+// m7_view.oui — M7.0 完整 demo: theme 继承 + mixin class + switch + i18n + 资源
+
+import objectui_kit::{Column, Row, Text, Button}
+
+// 自定义主题：继承 light（实际 entries 覆盖）
+theme MyBrand extends light {
+    color.primary = #6633cc
+    color.accent = #ff6600
+}
+
+// mixin 参数化 class：宽度可调
+class card(px: w) {
+    width = w
+    padding = 12
+    bg = theme.color.muted
+    rounded = 8
+}
+
+component M7View {
+    prop controller: M7Controller
+    render {
+        Column {
+            gap = 8
+            padding = [16]
+            bg = "black"
+            text-color = "white"
+
+            Text { text = "M7.0 demo" }
+
+            // theme 继承 + mixin class
+            Column {
+                class = card(280)
+                Text { text = "card with mixin width" }
+            }
+
+            // switch 语句
+            switch controller.lang {
+                case "en" {
+                    Text { text = "Hello" }
+                }
+                case "zh" {
+                    Text { text = "你好" }
+                }
+                else {
+                    Text { text = "?" }
+                }
+            }
+
+            // 资源引用 @"path"
+            Text { text = @"assets/icon.png" }
+
+            // locale 切换按钮
+            Row {
+                gap = 8
+                Button {
+                    label = "EN"
+                    on-click = => controller.set_en()
+                }
+                Button {
+                    label = "中文"
+                    on-click = => controller.set_zh()
+                }
+                Button {
+                    label = "toggle theme"
+                    on-click = => controller.toggle_theme()
+                }
+            }
+        }
+    }
+}

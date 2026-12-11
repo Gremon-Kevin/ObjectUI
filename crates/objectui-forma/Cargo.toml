@@ -1,0 +1,35 @@
+[package]
+name = "objectui-forma"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "FormaOS (wire) platform backend for ObjectUI: Platform/PlatformDisplay/PlatformWindow on top of libwire + a CPU rasterizer for Scene."
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["rlib", "dylib"]
+
+[dependencies]
+objectui-core = { workspace = true }
+anyhow.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+futures.workspace = true
+# Text: same stack as objectui-vulkano VulkanTextSystem (cosmic-text + swash),
+# but without Vulkan (pure CPU shaping/raster, fits Forma software compositing).
+cosmic-text = { workspace = true }
+swash = { workspace = true }
+# Scene -> pixels.
+tiny-skia = "0.11"
+raw-window-handle.workspace = true
+rustc-hash.workspace = true
+uuid.workspace = true
+
+[target.'cfg(target_os = "forma")'.dependencies]
+libwire = { path = "../../../formasrc/userspace/libs/libwire" }
+libc = { path = "../../../formasrc/userspace/libs/libc" }
+# 显示列表：与 compd 共用的编码格式与光栅器。
+scene = { path = "../../../formasrc/userspace/libs/scene" }
+libsystem = { package = "libsystem-sys", path = "../../../formasrc/userspace/libs/libsystem/sys" }

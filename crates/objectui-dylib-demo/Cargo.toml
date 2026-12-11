@@ -1,0 +1,25 @@
+[package]
+name = "objectui-dylib-demo"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "dylib 热重载 demo：控制器 cdylib crate。改 .rs → rebuild → host swap。"
+
+[lib]
+# rlib 供 host 编译期引用类型；cdylib 产 .dll/.so 供热重载 swap。
+crate-type = ["rlib", "cdylib"]
+path = "src/lib.rs"
+
+[features]
+default = []
+# 启用 → `#[bridge]` 宏生成 5 个 C ABI export（`oui_controller_*<Ty>`）。
+# host 用 `objectui_host::DylibController::load` dlopen + 调。
+dylib_export = ["dep:objectui_host"]
+
+[dependencies]
+objectui = { path = "../objectui" }
+objectui-bridge = { path = "../objectui-bridge" }
+objectui-core = { path = "../objectui-core" }
+objectui_host = { package = "objectui-host", path = "../objectui-host", optional = true }

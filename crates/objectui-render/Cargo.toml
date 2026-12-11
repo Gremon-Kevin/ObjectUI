@@ -1,0 +1,15 @@
+[package]
+name = "objectui-render"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "ObjectUI Rendering API — abstract boundary above GPUI renderer (DESIGN §3.11)."
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+objectui-core = { workspace = true }
+anyhow.workspace = true

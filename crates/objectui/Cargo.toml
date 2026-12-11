@@ -1,0 +1,18 @@
+[package]
+name = "objectui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "ObjectUI facade crate — public entry point (DESIGN §3.3)."
+
+[lib]
+name = "objectui"
+path = "src/lib.rs"
+
+[dependencies]
+objectui-core = { workspace = true }
+objectui-bridge = { workspace = true }
+objectui-codegen = { workspace = true }
+objectui-dsl = { workspace = true }
